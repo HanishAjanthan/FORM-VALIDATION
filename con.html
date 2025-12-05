@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Simple Form Validation</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    /* Basic page styling */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      background: #f2f2f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      transition: background-color 0.25s ease;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 430px;
+      background-color: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+      padding: 24px 22px 20px;
+
+      /* smooth animation for the whole box */
+      opacity: 0;
+      transform: translateY(20px) scale(0.98);
+      animation: cardEnter 0.6s ease-out forwards;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+
+    .wrapper:hover {
+      transform: translateY(14px) scale(1.01);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.12);
+    }
+
+    @keyframes cardEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(24px) scale(0.97);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 8px;
+    }
+
+    .theme-toggle {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #d2d2d7;
+      background-color: #f5f5f7;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin: 0 0 4px;
+      text-align: center;
+      font-weight: 600;
+      color: #111827;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #6b7280;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #111827;
+    }
+
+    input {
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid #d2d2d7;
+      font-size: 0.9rem;
+      outline: none;
+      background-color: #f9f9fb;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input:focus {
+      border-color: #007aff;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.18);
+    }
+
+    .error-message {
+      font-size: 0.75rem;
+      color: #dc2626;
+      min-height: 14px; /* keeps space even when empty */
+    }
+
+    .input-error {
+      border-color: #dc2626 !important;
+      background-color: #fef2f2;
+    }
+
+    .input-valid {
+      border-color: #16a34a !important;
+      background-color: #f0fdf4;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    /* password strength bar */
+    .strength-wrapper {
+      margin-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .strength-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background-color: #e5e7eb;
+      overflow: hidden;
+    }
+
+    .strength-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background-color: #9ca3af;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
+    .strength-text {
+      font-size: 0.75rem;
+      color: #6b7280;
+    }
+
+    .terms-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      font-size: 0.82rem;
+      color: #374151;
+    }
+
+    .terms-row input[type="checkbox"] {
+      margin-top: 2px;
+    }
+
+    button {
+      margin-top: 6px;
+      padding: 9px 10px;
+      border-radius: 999px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background-color: #007aff;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0, 122, 255, 0.35);
+      transition: background-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: #0a84ff;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(0, 122, 255, 0.4);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+      box-shadow: 0 6px 16px rgba(0, 122, 255, 0.3);
+    }
+
+    button:disabled {
+      background-color: #c7c7cc;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .success-box {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background-color: #ecfdf3;
+      border: 1px solid #16a34a;
+      font-size: 0.8rem;
+      color: #166534;
+      display: none;
+    }
+
+    .success-box.show {
+      display: block;
+    }
+
+    .footer-text {
+      margin-top: 8px;
+      text-align: right;
+      font-size: 0.75rem;
+      color: #9ca3af;
+    }
+
+    /* Dark mode */
+    body.dark {
+      background-color: #020617;
+    }
+
+    body.dark .wrapper {
+      background-color: #020617;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    body.dark h1 {
+      color: #e5e7eb;
+    }
+
+    body.dark .subtitle,
+    body.dark label,
+    body.dark .hint,
+    body.dark .terms-row,
+    body.dark .footer-text,
+    body.dark .strength-text {
+      color: #9ca3af;
+    }
+
+    body.dark input {
+      background-color: #020617;
+      border-color: #374151;
+      color: #e5e7eb;
+    }
+
+    body.dark input:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+      background-color: #020617;
+    }
+
+    body.dark .strength-bar {
+      background-color: #1f2937;
+    }
+
+    body.dark button {
+      background-color: #2563eb;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.55);
+    }
+
+    body.dark button:hover:not(:disabled) {
+      background-color: #1d4ed8;
+    }
+
+    body.dark .theme-toggle {
+      background-color: #020617;
+      color: #e5e7eb;
+      border-color: #374151;
+    }
+
+    @media (max-width: 480px) {
+      .wrapper {
+        border-radius: 0;
+        height: 100vh;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="top-row">
+      <button type="button" id="themeToggle" class="theme-toggle">🌙 Dark</button>
+    </div>
+
+    <h1>Register</h1>
+    <p class="subtitle">Simple form with basic validation using JavaScript.</p>
+
+    <form id="registerForm" novalidate>
+      <!-- Name -->
+      <div class="field">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="John Doe">
+        <div class="hint">At least 3 characters, letters only.</div>
+        <div class="error-message" id="nameError"></div>
+      </div>
+
+      <!-- Email -->
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="you@example.com">
+        <div class="error-message" id="emailError"></div>
+      </div>
+
+      <!-- Phone -->
+      <div class="field">
+        <label for="phone">Phone</label>
+        <input type="tel" id="phone" placeholder="10-digit number">
+        <div class="error-message" id="phoneError"></div>
+      </div>
+
+      <!-- Age -->
+      <div class="field">
+        <label for="age">Age</label>
+        <input type="number" id="age" placeholder="18+">
+        <div class="error-message" id="ageError"></div>
+      </div>
+
+      <!-- Password -->
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="••••••••">
+        <div class="hint">Min 8 chars, 1 number, 1 symbol.</div>
+
+        <!-- Password strength bar -->
+        <div class="strength-wrapper">
+          <div class="strength-bar">
+            <div class="strength-fill" id="strengthFill"></div>
+          </div>
+          <div class="strength-text" id="strengthText">Password strength: Not set</div>
+        </div>
+
+        <div class="error-message" id="passwordError"></div>
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="field">
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" placeholder="Repeat password">
+        <div class="error-message" id="confirmPasswordError"></div>
+      </div>
+
+      <!-- Terms -->
+      <div class="field">
+        <div class="terms-row">
+          <input type="checkbox" id="terms">
+          <label for="terms">I agree to the terms &amp; conditions.</label>
+        </div>
+        <div class="error-message" id="termsError"></div>
+      </div>
+
+      <button type="submit" id="submitBtn" disabled>Submit</button>
+
+      <div class="success-box" id="successBox">
+        Form is valid. (Demo only – not actually sending anywhere.)
+      </div>
+
+      <div class="footer-text">HTML • CSS • JavaScript Validation</div>
+    </form>
+  </div>
+
+  <script>
+    const form = document.getElementById("registerForm");
+
+    const nameInput = document.getElementById("name");
+    const emailInput = document.getElementById("email");
+    const phoneInput = document.getElementById("phone");
+    const ageInput = document.getElementById("age");
+    const passwordInput = document.getElementById("password");
+    const confirmPasswordInput = document.getElementById("confirmPassword");
+    const termsCheckbox = document.getElementById("terms");
+
+    const nameError = document.getElementById("nameError");
+    const emailError = document.getElementById("emailError");
+    const phoneError = document.getElementById("phoneError");
+    const ageError = document.getElementById("ageError");
+    const passwordError = document.getElementById("passwordError");
+    const confirmPasswordError = document.getElementById("confirmPasswordError");
+    const termsError = document.getElementById("termsError");
+
+    const submitBtn = document.getElementById("submitBtn");
+    const successBox = document.getElementById("successBox");
+
+    const strengthFill = document.getElementById("strengthFill");
+    const strengthText = document.getElementById("strengthText");
+
+    const themeToggle = document.getElementById("themeToggle");
+    let isDark = false;
+
+    function setValid(input, errorElement, message) {
+      if (message) {
+        errorElement.textContent = message;
+        input.classList.add("input-error");
+        input.classList.remove("input-valid");
+      } else {
+        errorElement.textContent = "";
+        input.classList.remove("input-error");
+        input.classList.add("input-valid");
+      }
+    }
+
+    function updatePasswordStrength(value) {
+      let score = 0;
+      if (value.length >= 8) score++;
+      if (/[0-9]/.test(value)) score++;
+      if (/[!@#$%^&*]/.test(value)) score++;
+      if (/[A-Z]/.test(value)) score++; // extra bonus
+
+      let label = "Not set";
+      let width = "0%";
+      let color = "#9ca3af";
+
+      if (!value) {
+        label = "Not set";
+        width = "0%";
+        color = "#9ca3af";
+      } else if (score <= 1) {
+        label = "Weak";
+        width = "33%";
+        color = "#ef4444";
+      } else if (score === 2 || score === 3) {
+        label = "Medium";
+        width = "66%";
+        color = "#f59e0b";
+      } else if (score >= 4) {
+        label = "Strong";
+        width = "100%";
+        color = "#16a34a";
+      }
+
+      strengthFill.style.width = width;
+      strengthFill.style.backgroundColor = color;
+      strengthText.textContent = "Password strength: " + label;
+    }
+
+    function validateName() {
+      const value = nameInput.value.trim();
+      if (value === "") {
+        setValid(nameInput, nameError, "Name is required.");
+        return false;
+      }
+      if (value.length < 3) {
+        setValid(nameInput, nameError, "Name must be at least 3 characters.");
+        return false;
+      }
+      if (!/^[A-Za-z\s]+$/.test(value)) {
+        setValid(nameInput, nameError, "Use letters and spaces only.");
+        return false;
+      }
+      setValid(nameInput, nameError, "");
+      return true;
+    }
+
+    function validateEmail() {
+      const value = emailInput.value.trim();
+      if (value === "") {
+        setValid(emailInput, emailError, "Email is required.");
+        return false;
+      }
+      const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailPattern.test(value)) {
+        setValid(emailInput, emailError, "Enter a valid email.");
+        return false;
+      }
+      setValid(emailInput, emailError, "");
+      return true;
+    }
+
+    function validatePhone() {
+      const value = phoneInput.value.trim();
+      if (value === "") {
+        setValid(phoneInput, phoneError, "Phone number is required.");
+        return false;
+      }
+      const digitsOnly = value.replace(/\D/g, "");
+      if (digitsOnly.length !== 10) {
+        setValid(phoneInput, phoneError, "Phone must be 10 digits.");
+        return false;
+      }
+      setValid(phoneInput, phoneError, "");
+      return true;
+    }
+
+    function validateAge() {
+      const value = ageInput.value.trim();
+      if (value === "") {
+        setValid(ageInput, ageError, "Age is required.");
+        return false;
+      }
+      const age = Number(value);
+      if (isNaN(age) || age < 18) {
+        setValid(ageInput, ageError, "You must be at least 18.");
+        return false;
+      }
+      setValid(ageInput, ageError, "");
+      return true;
+    }
+
+    function validatePassword() {
+      const value = passwordInput.value;
+      if (value === "") {
+        setValid(passwordInput, passwordError, "Password is required.");
+        updatePasswordStrength(value);
+        return false;
+      }
+      if (value.length < 8) {
+        setValid(passwordInput, passwordError, "At least 8 characters.");
+        updatePasswordStrength(value);
+        return false;
+      }
+      if (!/[0-9]/.test(value)) {
+        setValid(passwordInput, passwordError, "Include at least one number.");
+        updatePasswordStrength(value);
+        return false;
+      }
+      if (!/[!@#$%^&*]/.test(value)) {
+        setValid(passwordInput, passwordError, "Include at least one symbol.");
+        updatePasswordStrength(value);
+        return false;
+      }
+      setValid(passwordInput, passwordError, "");
+      updatePasswordStrength(value);
+      return true;
+    }
+
+    function validateConfirmPassword() {
+      const value = confirmPasswordInput.value;
+      if (value === "") {
+        setValid(confirmPasswordInput, confirmPasswordError, "Please repeat password.");
+        return false;
+      }
+      if (value !== passwordInput.value) {
+        setValid(confirmPasswordInput, confirmPasswordError, "Passwords do not match.");
+        return false;
+      }
+      setValid(confirmPasswordInput, confirmPasswordError, "");
+      return true;
+    }
+
+    function validateTerms() {
+      if (!termsCheckbox.checked) {
+        termsError.textContent = "You must agree to continue.";
+        return false;
+      }
+      termsError.textContent = "";
+      return true;
+    }
+
+    function updateSubmitState() {
+      const allValid =
+        validateName() &&
+        validateEmail() &&
+        validatePhone() &&
+        validateAge() &&
+        validatePassword() &&
+        validateConfirmPassword() &&
+        validateTerms();
+
+      submitBtn.disabled = !allValid;
+      return allValid;
+    }
+
+    // Real-time validation
+    nameInput.addEventListener("input", updateSubmitState);
+    emailInput.addEventListener("input", updateSubmitState);
+    phoneInput.addEventListener("input", updateSubmitState);
+    ageInput.addEventListener("input", updateSubmitState);
+    passwordInput.addEventListener("input", () => {
+      validatePassword();
+      validateConfirmPassword(); // re-check match
+      updateSubmitState();
+    });
+    confirmPasswordInput.addEventListener("input", updateSubmitState);
+    termsCheckbox.addEventListener("change", updateSubmitState);
+
+    // Theme toggle
+    themeToggle.addEventListener("click", () => {
+      isDark = !isDark;
+      document.body.classList.toggle("dark", isDark);
+      themeToggle.textContent = isDark ? "☀️ Light" : "🌙 Dark";
+    });
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault(); // stop actual submit
+
+      const isValid = updateSubmitState();
+
+      if (!isValid) {
+        successBox.classList.remove("show");
+        return;
+      }
+
+      successBox.classList.add("show");
+
+      // For demo: log values (without password)
+      console.log("Form submitted:");
+      console.log("Name:", nameInput.value);
+      console.log("Email:", emailInput.value);
+      console.log("Phone:", phoneInput.value);
+      console.log("Age:", ageInput.value);
+      console.log("Accepted terms:", termsCheckbox.checked);
+
+      // Optionally clear form after few seconds
+      setTimeout(() => {
+        form.reset();
+        successBox.classList.remove("show");
+        const inputs = [nameInput, emailInput, phoneInput, ageInput, passwordInput, confirmPasswordInput];
+        inputs.forEach((input) => {
+          input.classList.remove("input-valid", "input-error");
+        });
+        updatePasswordStrength("");
+        updateSubmitState();
+      }, 2000);
+    });
+
+    // initial strength state
+    updatePasswordStrength("");
+  </script>
+</body>
+</html>
+
+
